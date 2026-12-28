@@ -7,3 +7,9 @@
 &pointing_listener {
     input-processors = <&zip_xy_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>;
 };
+/ {
+    lp_pad_listener: lp_pad_listener {
+        compatible = "zmk,input-listener";
+        status = "disabled";
+    };
+};

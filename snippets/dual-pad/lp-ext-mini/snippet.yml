@@ -1,0 +1,4 @@
+name: lp-ext-mini
+append:
+  EXTRA_DTC_OVERLAY_FILE: lp-ext-mini.overlay
+  EXTRA_CONF_FILE: lp-ext-mini.conf

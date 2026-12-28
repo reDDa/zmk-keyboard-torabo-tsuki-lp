@@ -1,0 +1,18 @@
+#include <dt-bindings/zmk/input_transform.h>
+#include <input/processors.dtsi>
+
+&lp_pad_listener {
+    device = <&lp_mini_pad>;
+    status = "okay";
+    input-processors = <&zip_xy_transform
+                        (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)
+                        &dynamic_processor_trackpad_mini_left>;
+};
+
+/ {
+    lp_pad_route: lp_pad_route {
+        compatible = "sekigon,nemu-link-input-reg";
+        listener-index = <1>;
+        wire-reg = <2>;
+    };
+};

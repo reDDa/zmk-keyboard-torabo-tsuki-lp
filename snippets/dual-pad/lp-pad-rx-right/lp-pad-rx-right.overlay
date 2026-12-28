@@ -1,0 +1,24 @@
+#include <dt-bindings/zmk/input_transform.h>
+#include <input/processors.dtsi>
+
+/ {
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        lp_pad_rx_right: trackpad@3 {
+            compatible = "zmk,input-split";
+            reg = <3>;
+        };
+    };
+
+    lp_pad_rx_right_listener: lp_pad_rx_right_listener {
+        compatible = "zmk,input-listener";
+        device = <&lp_pad_rx_right>;
+        status = "okay";
+
+        input-processors = <&zip_xy_transform
+                            (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)
+                            &dynamic_processor_trackpad_mini_right>;
+    };
+};

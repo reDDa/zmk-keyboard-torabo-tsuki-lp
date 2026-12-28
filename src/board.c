@@ -2,6 +2,34 @@
 // copyright (C) 2025 sekigon-gonnoc
 
 #include <zephyr/sys/util_macro.h>
+#include <zephyr/devicetree.h>
+#include <zephyr/sys/util.h>
+
+#if DT_NODE_HAS_STATUS(DT_NODELABEL(lp_pad_route), okay)
+
+BUILD_ASSERT(
+    DT_SAME_NODE(
+        DT_INST(0, zmk_input_listener),
+        DT_NODELABEL(pointing_listener)
+    ),
+    "LP: expected local ball listener at index 0"
+);
+
+BUILD_ASSERT(
+    DT_SAME_NODE(
+        DT_INST(1, zmk_input_listener),
+        DT_NODELABEL(lp_pad_listener)
+    ),
+    "LP: expected local mini pad listener at index 1"
+);
+
+BUILD_ASSERT(
+    DT_PROP(DT_NODELABEL(lp_pad_route), listener_index) == 1 &&
+    DT_PROP(DT_NODELABEL(lp_pad_route), wire_reg) == 2,
+    "LP: left mini pad must map listener 1 to wire slot 2"
+);
+
+#endif
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 

@@ -1,0 +1,3 @@
+name: lp-pad-local-left
+append:
+  EXTRA_DTC_OVERLAY_FILE: lp-pad-local-left.overlay

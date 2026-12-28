@@ -1,0 +1,3 @@
+name: lp-pad-tx-right
+append:
+  EXTRA_DTC_OVERLAY_FILE: lp-pad-tx-right.overlay
