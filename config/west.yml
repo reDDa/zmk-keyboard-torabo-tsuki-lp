@@ -52,7 +52,7 @@ manifest:
     - name: zmk-driver-nemu-link-mic
       remote: sekigon-gonnoc
     - name: zmk-layout-shift
-      url: https://githubcom/kot149/zmk-layout-shift
+      url: https://github.com/kot149/zmk-layout-shift
       revision: v2
   self:
     path: config
