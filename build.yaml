@@ -15,6 +15,7 @@ include:
       -DCONFIG_ZMK_NEMU_LINK_PERIPHERAL_ID=0
       -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=y
       -DCONFIG_ZMK_NEMU_LINK_STUDIO_SOURCE=0
+      -DCONFIG_ZMK_NEMU_LINK_BOOT_ESB=y
     artifact-name: torabo_lp_2ball_2pad_left
 
   #
@@ -29,6 +30,7 @@ include:
     cmake-args: >-
       -DCONFIG_ZMK_NEMU_LINK_PERIPHERAL_ID=1
       -DCONFIG_ZMK_NEMU_LINK_STUDIO_SOURCE=0
+      -DCONFIG_ZMK_NEMU_LINK_BOOT_ESB=y
     artifact-name: torabo_lp_2ball_2pad_right
 
   #
