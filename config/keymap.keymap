@@ -121,8 +121,4 @@
     layer_5  { bindings = <LP_EMPTY>; };
     layer_6  { bindings = <LP_EMPTY>; };
     layer_7  { bindings = <LP_EMPTY>; };
-    layer_8  { bindings = <LP_EMPTY>; };
-    layer_9  { bindings = <LP_EMPTY>; };
-    layer_10 { bindings = <LP_EMPTY>; };
-    layer_11 { bindings = <LP_EMPTY>; };
 };
