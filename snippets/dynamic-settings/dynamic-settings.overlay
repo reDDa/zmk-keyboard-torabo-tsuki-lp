@@ -1,1 +1,14 @@
 #include "../../boards/shields/torabo_tsuki_lp/torabo_tsuki_lp_encoder_sources.dtsi"
+#define LP_MACRO_BODY { compatible = "sekigon,dynamic-behavior-macro"; #binding-cells = <0>; };
+#define LP_MACRO(n) macro_slot##n: macro_slot##n LP_MACRO_BODY
+
+/ {
+    LP_MACRO(0)  LP_MACRO(1)  LP_MACRO(2)  LP_MACRO(3)
+    LP_MACRO(4)  LP_MACRO(5)  LP_MACRO(6)  LP_MACRO(7)
+    LP_MACRO(8)  LP_MACRO(9)  LP_MACRO(10) LP_MACRO(11)
+    LP_MACRO(12) LP_MACRO(13) LP_MACRO(14) LP_MACRO(15)
+    LP_MACRO(16) LP_MACRO(17) LP_MACRO(18) LP_MACRO(19)
+    LP_MACRO(20) LP_MACRO(21) LP_MACRO(22) LP_MACRO(23)
+    LP_MACRO(24) LP_MACRO(25) LP_MACRO(26) LP_MACRO(27)
+    LP_MACRO(28) LP_MACRO(29) LP_MACRO(30) LP_MACRO(31)
+};
