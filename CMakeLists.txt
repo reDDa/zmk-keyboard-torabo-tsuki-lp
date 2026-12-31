@@ -107,3 +107,102 @@ if((CONFIG_SHIELD_TORABO_TSUKI_LP_LEFT OR CONFIG_SHIELD_TORABO_TSUKI_LP_RIGHT)
   endfunction()
   cmake_language(DEFER DIRECTORY "${APPLICATION_SOURCE_DIR}" CALL torabo_boot_ble)
 endif()
+
+# torabo-tsuki LP: BLE = Mac/US, nemu-link dongle = Windows/JIS.
+# Keep the Studio keymap common to both controllers.
+if(CONFIG_LAYOUT_SHIFT AND (CONFIG_BOARD_NEMU_LINK_DONGLE OR
+   (CONFIG_SHIELD_TORABO_TSUKI_LP_LEFT AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND CONFIG_ZMK_BLE)))
+  function(torabo_host_layout)
+    set(src "${APPLICATION_SOURCE_DIR}/src/keymap.c")
+    set(out "${APPLICATION_BINARY_DIR}/torabo_host_keymap.c")
+    get_target_property(sources app SOURCES)
+    set(matches "${sources}")
+    list(FILTER matches INCLUDE REGEX "(^|/)src/keymap[.]c$")
+    list(LENGTH matches count)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${src}")
+    file(READ "${src}" code)
+    set(marker "    return zmk_behavior_invoke_binding(binding, event, pressed);")
+    string(FIND "${code}" "${marker}" first)
+    string(FIND "${code}" "${marker}" last REVERSE)
+    if(NOT count EQUAL 1 OR first LESS 0 OR NOT first EQUAL last)
+      message(FATAL_ERROR "torabo: review host layout patch for this ZMK version")
+    endif()
+
+    set(fix [=[
+    if (!binding || !binding->behavior_dev || position >= ZMK_KEYMAP_LEN) {
+        return ZMK_BEHAVIOR_TRANSPARENT;
+    }
+    const char *dev = binding->behavior_dev;
+    static bool need_default = true;
+    const bool dongle = IS_ENABLED(CONFIG_BOARD_NEMU_LINK_DONGLE);
+#if !IS_ENABLED(CONFIG_BOARD_NEMU_LINK_DONGLE)
+    static bool mac_at_press[ZMK_KEYMAP_LEN];
+    if (pressed) {
+        enum zmk_transport output = zmk_endpoint_get_selected().transport;
+        mac_at_press[position] = output == ZMK_TRANSPORT_BLE;
+        if (output == ZMK_TRANSPORT_USB) {
+            need_default = true;  /* Direct USB keeps manual JIS control. */
+        }
+    }
+    const bool mac = mac_at_press[position];
+#else
+    const bool mac = false;
+#endif
+
+    /* Apply once, before typing. FN+3/4 can override until leaving this mode. */
+    if (pressed && need_default && (dongle || mac)) {
+        const struct zmk_behavior_binding jis = {
+            .behavior_dev = dongle ? DEVICE_DT_NAME(DT_NODELABEL(tog_ls_on))
+                                   : DEVICE_DT_NAME(DT_NODELABEL(tog_ls_off)),
+        };
+        if (zmk_behavior_invoke_binding(&jis, event, true) == 0) {
+            zmk_behavior_invoke_binding(&jis, event, false);
+            need_default = false;
+        }
+    }
+    if (pressed && !strcmp(dev, DEVICE_DT_NAME(DT_NODELABEL(nl_mode)))) {
+        int rc = zmk_behavior_invoke_binding(binding, event, true);
+        if (rc == 0 && (binding->param1 == (dongle ? 0U : 1U) || binding->param1 == 2U)) {
+            need_default = true;
+        }
+        return rc;
+    }
+
+#if !IS_ENABLED(CONFIG_BOARD_NEMU_LINK_DONGLE)
+    if (mac) {
+        enum {
+            lc = ZMK_HID_USAGE(HID_USAGE_KEY, HID_USAGE_KEY_KEYBOARD_LEFTCONTROL),
+            rc = ZMK_HID_USAGE(HID_USAGE_KEY, HID_USAGE_KEY_KEYBOARD_RIGHTCONTROL),
+            lg = ZMK_HID_USAGE(HID_USAGE_KEY, HID_USAGE_KEY_KEYBOARD_LEFT_GUI),
+            rg = ZMK_HID_USAGE(HID_USAGE_KEY, HID_USAGE_KEY_KEYBOARD_RIGHT_GUI),
+            lang1 = ZMK_HID_USAGE(HID_USAGE_KEY, HID_USAGE_KEY_KEYBOARD_LANG1),
+            lang2 = ZMK_HID_USAGE(HID_USAGE_KEY, HID_USAGE_KEY_KEYBOARD_LANG2),
+        };
+        bool single = !strcmp(dev, DEVICE_DT_NAME(DT_NODELABEL(kp))) ||
+                      !strcmp(dev, DEVICE_DT_NAME(DT_NODELABEL(original_key_press)));
+        bool thumb = !strcmp(dev, DEVICE_DT_NAME(DT_NODELABEL(mt))) &&
+                     (binding->param2 == lang1 || binding->param2 == lang2) &&
+                     (binding->param1 == lc || binding->param1 == rc);
+        if (single || thumb) {
+            struct zmk_behavior_binding mapped = *binding;
+            switch (binding->param1) {
+            case lc: mapped.param1 = lg; break;
+            case rc: mapped.param1 = rg; break;
+            case lg: mapped.param1 = lc; break;
+            case rg: mapped.param1 = rc; break;
+            default: break;
+            }
+            return zmk_behavior_invoke_binding(&mapped, event, pressed);
+        }
+    }
+#endif
+    return zmk_behavior_invoke_binding(binding, event, pressed);
+]=])
+    string(REPLACE "${marker}" "${fix}" code "${code}")
+    string(PREPEND code "#include <string.h>\n#include <zmk/keys.h>\n#include <zmk/endpoints.h>\n")
+    file(CONFIGURE OUTPUT "${out}" CONTENT "@code@" @ONLY)
+    list(TRANSFORM sources REPLACE "^(.*[/])?src/keymap[.]c$" "${out}")
+    set_property(TARGET app PROPERTY SOURCES "${sources}")
+  endfunction()
+  cmake_language(DEFER DIRECTORY "${APPLICATION_SOURCE_DIR}" CALL torabo_host_layout)
+endif()
